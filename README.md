@@ -2,7 +2,7 @@
 
 [Open Cuebook](https://janiniemi.github.io/cuebook/)
 
-GitHub Pages serves the production build from the root of `gh-pages`. Changes on `main` need a fresh build and deployment. Bookmarks and prompt drafts stay in the browser on each device.
+Each push to `main` runs [the Pages workflow](.github/workflows/pages.yml). GitHub Actions installs the locked dependencies, type-checks and builds Cuebook, then publishes `dist/` to GitHub Pages. Bookmarks and prompt drafts stay in the browser on each device.
 
 A visual and audio reference for writing game and app prompts. Search by name or description, open a card for an example prompt, or use + to combine several ideas. Try “blurry background”, “god rays”, or “underwater”.
 
