@@ -1,6 +1,10 @@
+import { music, effect } from "./synthesis";
 let context: AudioContext | undefined;
+let room: ConvolverNode | undefined;
 let current: AudioBufferSourceNode | undefined;
 export function stop() {
+  room?.disconnect();
+  room = undefined;
   if (current) {
     current.onended = null;
     current.stop();
@@ -10,7 +14,12 @@ export function stop() {
 const tau = 2 * Math.PI;
 const sin = (cycles: number) => Math.sin(tau * cycles);
 const scale = [262, 330, 392, 523, 392, 330, 262, 330];
-export function play(key: string, done: () => void) {
+export function play(
+  key: string,
+  done: () => void,
+  dry = false,
+  processing = false,
+) {
   stop();
   const ctx = (context ??= new AudioContext());
   void ctx.resume();
@@ -20,6 +29,8 @@ export function play(key: string, done: () => void) {
   const left = buffer.getChannelData(0),
     right = buffer.getChannelData(1);
   let filtered = 0;
+  const processSample = effect(key, rate, dry);
+  const variation = Array.from({ length: 7 }, () => Math.random());
   for (let i = 0; i < left.length; i++) {
     const t = i / rate,
       p = t * 220;
@@ -73,26 +84,26 @@ export function play(key: string, done: () => void) {
         sample = pluck(t);
         break;
       case "delay":
-        sample = pluck(t % 0.3) * 0.65 ** Math.floor(t / 0.3);
+        sample = dry ? pluck(t) : pluck(t % 0.3) * 0.65 ** Math.floor(t / 0.3);
         break;
       case "pan":
-        pan = -Math.cos((Math.PI * t) / duration);
+        pan = dry ? 0 : -Math.cos((Math.PI * t) / duration);
         break;
       case "drive":
-        sample = Math.tanh(sin(p) * (1 + 10 * t)) * 0.65;
+        sample = dry ? sin(p) : Math.tanh(sin(p) * (1 + 10 * t)) * 0.65;
         break;
       case "filter":
         filtered += (saw - filtered) * 0.85 * Math.exp(-2.2 * t);
-        sample = filtered;
+        sample = dry ? saw : filtered;
         break;
       case "vibrato":
-        sample = sin(p + 0.16 * sin(5 * t));
+        sample = dry ? sin(p) : sin(p + 0.16 * sin(5 * t));
         break;
       case "tremolo":
-        sample *= 0.52 + 0.48 * sin(4 * t);
+        sample *= dry ? 1 : 0.52 + 0.48 * sin(4 * t);
         break;
       case "detune":
-        sample = (sample + sin(223 * t)) / 2;
+        sample = dry ? sample : (sample + sin(223 * t)) / 2;
         break;
       case "ambient":
         sample = (swell * (sin(t * 110) + sin(t * 110.6) + sin(t * 165))) / 3;
@@ -120,7 +131,10 @@ export function play(key: string, done: () => void) {
           3;
         break;
       default:
-        throw new Error("Missing audio example: " + key);
+        sample = processing
+          ? processSample(t)
+          : music(key, t, noise, variation[Math.floor(t / 0.4)]);
+        if (key === "spatial" && !dry) pan = Math.tanh((t - 1.2) * 2);
     }
     const volume = 0.17 * sample * attack * Math.min(1, (duration - t) * 10);
     left[i] = volume * Math.sqrt(1 - pan);
@@ -129,8 +143,8 @@ export function play(key: string, done: () => void) {
   const source = (current = ctx.createBufferSource());
   source.buffer = buffer;
   source.connect(ctx.destination);
-  if (key === "reverb") {
-    const room = ctx.createConvolver();
+  if (!dry && key === "reverb") {
+    room = ctx.createConvolver();
     const impulse = ctx.createBuffer(2, rate * 2, rate);
     for (let c = 0; c < 2; c++) {
       const data = impulse.getChannelData(c);

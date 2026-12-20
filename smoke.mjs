@@ -16,7 +16,7 @@ try {
   await p.waitForSelector("article");
   await p.evaluate(() => document.fonts.ready);
   await p.screenshot({ path: "test-home.png" });
-  assert.equal(await p.locator("article").count(), 18);
+  assert.equal(await p.locator("article").count(), 33);
   await click("Save Pixel Art");
   await click("Add Pixel Art to prompt builder");
   await p.reload();
@@ -34,7 +34,9 @@ try {
   await click("Close");
   await click("Clear search");
   await p.locator("nav button").first().click();
-  console.log("Total", await p.locator("article").count());
+  const names = await p.locator("article h2").allTextContents();
+  assert.equal(names.length, 214);
+  assert.equal(new Set(names).size, names.length);
   await p.evaluate(async () =>
     Promise.all(
       Array.from(document.images, (img) => {
@@ -43,18 +45,48 @@ try {
       }),
     ),
   );
-  assert.equal(await p.locator("img").count(), 36);
+  assert.equal(await p.locator("img").count(), 72);
+  for (const canvas of await p.locator("article canvas").all()) {
+    await canvas.scrollIntoViewIfNeeded();
+    await p.waitForFunction(
+      (el) => el.getContext("2d").getImageData(0, 0, 1, 1).data[3] > 0,
+      await canvas.elementHandle(),
+    );
+  }
   const audio = p.locator("article .audio");
-  assert.equal(await audio.count(), 25);
+  assert.equal(await audio.count(), 55);
   for (const button of await audio.all()) {
     await button.click();
     assert.match(await button.getAttribute("aria-label"), /^Stop/);
   }
+  await click("Compression");
+  await click("Play dry");
+  await click("Play processed");
+  await click("Stop processed");
+  await click("Close");
+  await click("Ambient Occlusion");
+  await p.getByLabel("Before and after").fill("90");
+  await click("Close");
+  await click("Glossy");
+  await p.getByLabel("Roughness", { exact: true }).fill("75");
+  await click("Close");
+  await click("Pastel");
+  await click("#FEBEBC");
+  assert.equal(
+    await p.evaluate(() => navigator.clipboard.readText()),
+    "#FEBEBC",
+  );
+  await click("Close");
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await click("Spring Physics");
+  await click("Play animation");
+  await click("Pause animation");
+  await click("Close");
   await click("List view");
   await p.locator("nav").getByText("Art Styles").click();
   await click("Grid view");
   await click("3D");
-  assert.equal(await p.locator("article").count(), 5);
+  assert.equal(await p.locator("article").count(), 7);
   await p.setViewportSize({ width: 375, height: 812 });
   await p.screenshot({ path: "test-mobile.png" });
   await click("Open navigation");

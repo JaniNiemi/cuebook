@@ -1,0 +1,286 @@
+aside {
+  scrollbar-width: thin;
+  scrollbar-color: #393944 transparent;
+}
+nav {
+  padding-bottom: 18px;
+}
+nav h3 {
+  margin-top: 19px;
+  margin-bottom: 7px;
+}
+nav button {
+  height: 36px;
+  margin: 2px 0;
+}
+.filters:has(button:nth-child(9)) {
+  max-height: 120px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.toolbar:has(.filters button:nth-child(9)) {
+  align-items: flex-start;
+}
+.ui,
+.palette {
+  overflow: hidden;
+  container-type: inline-size;
+}
+.ui > div {
+  font-size: 10cqw;
+}
+.flatUI {
+  background: #e8f4ff;
+}
+.flatUI span {
+  background: #226cd6;
+  border-radius: 4px;
+}
+.material {
+  background: #ece7fb;
+}
+.material span {
+  background: #645095;
+  padding: 12px 25px;
+  border-radius: 50px;
+  box-shadow: 0 3px 6px #30204c55;
+}
+.swiss {
+  background: #ed422b;
+  color: #131113;
+}
+.swiss > div {
+  width: 75%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-top: 2px solid;
+  padding-top: 3cqw;
+  line-height: 0.95;
+  letter-spacing: -0.08em;
+}
+.swiss small {
+  font-size: 3cqw;
+  letter-spacing: 0;
+}
+.bauhaus {
+  background: #f9e4b7;
+}
+.bauhaus div {
+  display: flex;
+  align-items: center;
+  transform: rotate(-25deg);
+}
+.bauhaus i {
+  height: 26cqw;
+  width: 26cqw;
+  background: #db3828;
+  border-radius: 50%;
+}
+.bauhaus i + i {
+  background: #173655;
+  border-radius: 0 100% 100% 0;
+  margin-left: -5cqw;
+}
+.bauhaus i:last-child {
+  height: 12cqw;
+  background: #efac12;
+  border-bottom: 3cqw solid black;
+  border-radius: 0;
+}
+.bento {
+  background: #282434;
+}
+.bento > div {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 2cqw;
+  width: 75%;
+  height: 72%;
+  color: #231c32;
+}
+.bento div > * {
+  display: grid;
+  place-content: center;
+  background: #efe9ff;
+  border-radius: 3cqw;
+  font-size: 4cqw;
+}
+.bento div b {
+  grid-row: span 2;
+  background: #c4acf9;
+  font-size: 10cqw;
+}
+.bento small {
+  font-size: 3.5cqw;
+}
+.bento div i {
+  background: repeating-linear-gradient(
+    120deg,
+    #ffaf83 0 8px,
+    #ffe1be 8px 15px
+  );
+}
+.hud {
+  background:
+    linear-gradient(#12131e70, transparent, #12131e70),
+    url("/52.webp") center/cover;
+  position: relative;
+  text-shadow: 0 1px 5px #111;
+}
+.hud strong,
+.hud small {
+  position: absolute;
+  left: 6%;
+  top: 12%;
+  color: #ff737f;
+  font-size: 5cqw;
+}
+.hud small {
+  top: auto;
+  bottom: 10%;
+  color: white;
+  font-size: 3.6cqw;
+}
+.diegetic {
+  background: url("/32.webp") center/cover;
+  align-items: flex-end;
+}
+.diegetic div {
+  background: #0b1c21;
+  color: #74fed5;
+  border: 2cqw ridge #686d71;
+  box-shadow: 0 0 0 4cqw #212328;
+  transform: perspective(220px) rotateX(27deg) rotateZ(-8deg) translateY(3cqw);
+  padding: 2cqw 6cqw;
+  text-shadow: 0 0 10px teal;
+}
+.diegetic small {
+  font: 4cqw monospace;
+  display: block;
+}
+.hierarchy {
+  background: #f2eee8;
+  color: #272336;
+}
+.hierarchy > div {
+  display: grid;
+  gap: 2cqw;
+  font-size: 7cqw;
+}
+.hierarchy small {
+  font-size: 3cqw;
+  color: #777085;
+  letter-spacing: 0.18em;
+}
+.hierarchy b {
+  font-size: 3.4cqw;
+  background: #433598;
+  padding: 2cqw 4cqw;
+  color: white;
+  justify-self: start;
+  border-radius: 5px;
+}
+.serif {
+  background: #3a202e;
+  color: #ffe4ce;
+  font-family: Georgia, serif;
+}
+.sans {
+  background: #b4e6d5;
+  color: #103834;
+  font-weight: 650;
+}
+.monoType {
+  background: #1b2c47;
+  color: #9ad5ff;
+  font-family: monospace;
+}
+.lineIcon,
+.solidIcon,
+.dualIcon {
+  background: #272339;
+  color: #cab6ff;
+}
+.ui svg {
+  width: 13cqw;
+  height: 13cqw;
+  margin: 0 5cqw;
+}
+.solidIcon svg {
+  fill: currentColor;
+}
+.dualIcon svg {
+  fill: #7862bd;
+}
+.palette i {
+  height: 100%;
+  flex: 1;
+}
+.swatches,
+.compare,
+.compareAudio,
+.controls label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 15px;
+  color: #c9c4dc;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.swatches button {
+  font: 12px monospace;
+}
+.compare input,
+.controls input {
+  accent-color: var(--accent);
+  flex: 1;
+  min-width: 0;
+}
+.controls label {
+  margin-top: 8px;
+}
+.controls label span {
+  width: 85px;
+}
+.controls button,
+.compareAudio button {
+  padding: 7px 12px;
+  border-radius: 7px;
+  background: #302945;
+  color: #c6b6ff;
+}
+.controls button {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.compareAudio button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #171421;
+}
+
+.media.sim {
+  height: auto;
+  object-fit: contain;
+  background: #151728;
+}
+.list .media.sim {
+  align-self: center;
+}
+@media (max-width: 1190px) {
+  nav button {
+    font-size: 12.5px;
+  }
+}
+@media (max-width: 620px) {
+  .list .media.sim {
+    height: auto !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .playing .wave i {
+    animation: none;
+  }
+}

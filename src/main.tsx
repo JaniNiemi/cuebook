@@ -26,22 +26,45 @@ import {
   Play,
   Square,
   Grid2X2,
+  Frame,
+  SwatchBook,
+  Gem,
+  Aperture,
+  CloudSun,
+  Activity,
+  Sparkles,
+  Gamepad2,
 } from "lucide-react";
 import "@fontsource-variable/inter/index.css";
 import "./style.css";
 import { categories, library, type Entry, type Category } from "./library";
 import { play, stop } from "./audio";
+import { Visual } from "./Visual";
+import "./examples.css";
 
-const icons = [
-  Palette,
-  Sun,
-  Box,
-  Camera,
-  PanelsTopLeft,
-  AudioLines,
-  SlidersHorizontal,
-  Music2,
-];
+const navigation: Record<Category, [string, typeof Palette]> = {
+  "Art Styles": ["Visuals", Palette],
+  Lighting: ["Visuals", Sun],
+  "Graphics Techniques": ["Visuals", Box],
+  "Camera & View": ["Visuals", Camera],
+  "UI Styles": ["Visuals", PanelsTopLeft],
+  Composition: ["Visuals", Frame],
+  "Color & Palette": ["Visuals", SwatchBook],
+  "Materials & Textures": ["Visuals", Gem],
+  "Post-processing": ["Visuals", Aperture],
+  "Environment & Atmosphere": ["Visuals", CloudSun],
+  "Animation & Motion": ["Motion & Games", Activity],
+  "Visual Effects": ["Motion & Games", Sparkles],
+  "Game Feel": ["Motion & Games", Gamepad2],
+  "Sound Design": ["Audio", AudioLines],
+  "Audio Effects": ["Audio", SlidersHorizontal],
+  "Music & Mood": ["Audio", Music2],
+};
+const normalize = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[-–&/]/g, " ")
+    .replace(/[’']/g, "");
 type Page = Category | "All References" | "Saved";
 function read(key: string): string[] {
   try {
@@ -158,15 +181,16 @@ function App() {
     setQuery("");
     setMobile(false);
   }
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = normalize(query).split(/\s+/).filter(Boolean);
   const searching = terms.length > 0;
   const pool = library.filter((e) =>
     searching
       ? terms.every((term) =>
-          [e.name, e.tag, e.group, e.description, e.keywords, e.prompt]
-            .join(" ")
-            .toLowerCase()
-            .includes(term),
+          normalize(
+            [e.name, e.tag, e.group, e.description, e.keywords, e.prompt].join(
+              " ",
+            ),
+          ).includes(term),
         )
       : page === "Saved"
         ? saved.includes(e.name)
@@ -181,12 +205,12 @@ function App() {
     results.sort(
       (a, b) => a.name.localeCompare(b.name) * (sort === "A–Z" ? 1 : -1),
     );
-  async function copy(value: string) {
+  async function copy(value: string, message = "Prompt copied") {
     try {
       await navigator.clipboard.writeText(value);
-      notify("Prompt copied");
+      notify(message);
     } catch {
-      window.prompt("Copy the prompt", value);
+      window.prompt("Copy to clipboard", value);
     }
   }
   function include(name: string) {
@@ -201,69 +225,79 @@ function App() {
         className={page === name && !searching ? "active" : ""}
       >
         <Icon />
-        {name}
+        {name === "Environment & Atmosphere" ? "Environment" : name}
         {count !== undefined && <small>{count}</small>}
       </button>
     );
   }
-  function preview(e: Entry) {
-    if (e.group === "UI Styles")
+  function preview(e: Entry, expanded = false) {
+    if (navigation[e.group][0] !== "Audio")
       return (
-        <div className={"media ui " + e.media}>
-          <span>Start game</span>
-        </div>
-      );
-    if (!isNaN(Number(e.media)))
-      return (
-        <img
-          loading="lazy"
-          className="media"
-          alt={e.name + " example"}
-          src={"/" + e.media + ".webp"}
+        <Visual
+          entry={e}
+          expanded={expanded}
+          copy={(hex) => copy(hex, hex + " copied")}
         />
       );
     const active = playing === e.media;
+    const dryKey = e.media + "-dry";
+    function listen(dry = false) {
+      const key = dry ? dryKey : e.media;
+      silence();
+      if (playing === key) return;
+      try {
+        play(e.media, () => setPlaying(""), dry, e.group === "Audio Effects");
+        setPlaying(key);
+      } catch {
+        notify("Audio unavailable");
+      }
+    }
     return (
-      <button
-        className={"media audio " + (active ? "playing" : "")}
-        aria-label={(active ? "Stop " : "Play ") + e.name}
-        onClick={() => {
-          silence();
-          if (!active) {
-            try {
-              play(e.media, () => setPlaying(""));
-              setPlaying(e.media);
-            } catch {
-              notify("Audio unavailable");
-            }
-          }
-        }}
-      >
-        <span>
-          {active ? (
-            <Square fill="currentColor" />
-          ) : (
-            <Play fill="currentColor" />
-          )}
-        </span>
-        <div className="wave">
-          {Array.from({ length: 48 }, (_, i) => (
-            <i
-              key={i}
-              style={{
-                height:
-                  10 +
-                  Math.abs(
-                    Math.sin(i * 17 + e.name.length) * Math.cos(i * 0.13),
-                  ) *
-                    88 +
-                  "%",
-                animationDelay: -i * 0.12 + "s",
-              }}
-            />
-          ))}
-        </div>
-      </button>
+      <>
+        <button
+          className={"media audio " + (active ? "playing" : "")}
+          aria-label={(active ? "Stop " : "Play ") + e.name}
+          onClick={() => listen()}
+        >
+          <span>
+            {active ? (
+              <Square fill="currentColor" />
+            ) : (
+              <Play fill="currentColor" />
+            )}
+          </span>
+          <div className="wave">
+            {Array.from({ length: 48 }, (_, i) => (
+              <i
+                key={i}
+                style={{
+                  height:
+                    10 +
+                    Math.abs(
+                      Math.sin(i * 17 + e.name.length) * Math.cos(i * 0.13),
+                    ) *
+                      88 +
+                    "%",
+                  animationDelay: -i * 0.12 + "s",
+                }}
+              />
+            ))}
+          </div>
+        </button>
+        {expanded && e.group === "Audio Effects" && (
+          <div className="compareAudio">
+            <button
+              aria-pressed={playing === dryKey}
+              onClick={() => listen(true)}
+            >
+              {playing === dryKey ? "Stop" : "Play"} dry
+            </button>
+            <button aria-pressed={active} onClick={() => listen()}>
+              {active ? "Stop" : "Play"} processed
+            </button>
+          </div>
+        )}
+      </>
     );
   }
   function actions(e: Entry, expanded = false) {
@@ -315,9 +349,17 @@ function App() {
           {nav("All References", LayoutGrid, library.length)}
           {nav("Saved", Bookmark, saved.length)}
           <h3>Visuals</h3>
-          {categories.slice(0, 5).map((g, i) => nav(g, icons[i]))}
+          {categories
+            .filter((g) => navigation[g][0] === "Visuals")
+            .map((g) => nav(g, navigation[g][1]))}
+          <h3>Motion & Games</h3>
+          {categories
+            .filter((g) => navigation[g][0] === "Motion & Games")
+            .map((g) => nav(g, navigation[g][1]))}
           <h3>Audio</h3>
-          {categories.slice(5).map((g, i) => nav(g, icons[i + 5]))}
+          {categories
+            .filter((g) => navigation[g][0] === "Audio")
+            .map((g) => nav(g, navigation[g][1]))}
         </nav>
         <button className="keys" onClick={() => setModal("keys")}>
           <Keyboard />
@@ -552,7 +594,7 @@ function App() {
             </>
           ) : (
             <>
-              {preview(modal)}
+              {preview(modal, true)}
               <h3>
                 {modal.group} / {modal.tag}
               </h3>
